@@ -10,7 +10,7 @@ Mandate: `safety > correctness > performance > all else` (`100% --extra-picky=no
 
 ## 1. Executive Mandate & Zero-WebView Native Rich-Document Architecture
 
-**`shaglama/npkdocview`** (`NPKDocview -- Docview Libarary In Nitpick`, initial commit `44b2d8c543f710c2fb505d1315c0097dc992e4af`; *`WP-DOC-01` corrects the `README.md` subtitle typo `"Libarary"` -> `"Library"`*) is Nitpick's **Linux-native, zero-WebView rich technical document, mathematical specification, formal proof-DAG, and scientific chart viewer**.
+**`shaglama/npkdocview`** (`NPKDocview -- Docview Library In Nitpick`, initial commit `44b2d8c543f710c2fb505d1315c0097dc992e4af`) is Nitpick's **Linux-native, zero-WebView rich technical document, mathematical specification, formal proof-DAG, and scientific chart viewer**.
 
 Modern developer tools routinely embed `200+ MiB` of Chromium / WebKitGTK just to render Markdown hover tooltips, $O(N \log N)$ math formulas, Mermaid architecture graphs, and profiler flame/line charts—importing continuous V8/DOM/CSS CVE churn, `100+ MiB` per-pane RAM overhead, and zero deterministic verification. `npkdocview` replaces the entire embedded browser stack with a **100% `--extra-picky=no-wildx` pure-Nitpick document & visualization engine** that renders natively at **`120 Hz`** through `npkrender-gui` (crisp Slug 2026 GPU Bézier glyphs/curves on `npkvulkan` and `4xN` SIMD strips on `npkrender-fb`):
 
@@ -77,24 +77,37 @@ npkdocview/
 ├── scripts/
 │   ├── build.sh                             # npkc --extra-picky=no-wildx builder (libnpkdocview + standalone npkdocview-app)
 │   ├── verify_seed.sh                       # Phase-0 seed -O0/-O2 parity + NIKOS SAFE gate
+│   ├── verify_nikos_all.sh                  # NIKOS & npkprove gate across all 12 ports
 │   └── run_headless_docview_ci.sh           # CommonMark 0.31.2 spec suite, OpenType MATH golden, 4k-node DAG & 1M-pt plot CI
 ├── src/
+│   ├── bin/
+│   │   └── npkdocview_app.npk               # WP-DOC-24: Standalone npkdocview-app viewer
 │   ├── contracts/
 │   │   ├── doc_ast.npk                      # PORT-DOC-01: BlockNode, InlineSpan, GfmAlertKind, CodeLang, SourceSpan, DocLimits, EDoc*
 │   │   └── math_dag_types.npk               # PORT-DOC-02: MathAtom, TeXStyle8, MathBoxQ6, DagGraph, ProofVerdict, TimeSeriesView
 │   ├── markdown/
 │   │   ├── cmark_block_gfm.npk              # PORT-DOC-03: CommonMark 0.31.2 Phase-1 open-block tree + GFM tables, task lists, footnotes & alerts
 │   │   ├── cmark_inline_mod3.npk            # PORT-DOC-04: O(N) §6.2 modulus-3 delimiter stack (cmark_delims_can_match, <=32 link cap vs RUSTSEC-2026-0433)
+│   │   ├── block_hash_differ.npk            # WP-DOC-05: Incremental block-hash differ for the live preview
 │   │   └── code_highlighter_hl4.npk         # PORT-DOC-05: Zero-regex Nitpick/C/Rust/JSON/TOML/Shell lexer + HL4 CVE-2021-42574 Trojan-Source badges
 │   ├── math/
 │   │   ├── tex_math_parser.npk              # PORT-DOC-06: Bounded (<=64 depth) TeX math lexer/parser (\frac, \sqrt, \sum, \left..\right, matrices, accents)
 │   │   ├── ot_math_table.npk                # PORT-DOC-07: Zero-copy OpenType 1.9.1 'MATH' (0x4D415448) reader (MathConstants, 4-corner Kern, Variants/Assembly)
+│   │   ├── math_display_list.npk            # WP-DOC-12: Glyph & rule display-list emitter, synthetic fallback without MATH
 │   │   └── math_box_layout_q6.npk           # PORT-DOC-08: Deterministic Q26.6 Knuth/OpenType math box solver + ot_math_extender_cycles_q6 + Slug/FB emitter
 │   ├── dag_charts/
 │   │   ├── sugiyama_bk.npk                  # PORT-DOC-09: 4-pass Sugiyama + Brandes-Kopf O(|V|+|E|) layout for npkprove/NIKOS Proof-DAGs & Mermaid blocks
+│   │   ├── dag_loader.npk                   # PORT-DOC-09: parse_fenced_mermaid_or_npkdag & npkprove graph loader
+│   │   ├── chart_dag_view.npk               # WP-DOC-17: Interactive chart & Proof-DAG pan/zoom/tooltip renderer
 │   │   └── lttb_m4_plot.npk                 # PORT-DOC-10: 1,000,000-point Q26.6 LTTB (lttb_double_area_q6) + M4 spike-preserving scientific chart engine
 │   └── layout_view/
 │       ├── virtual_doc_layout.npk           # PORT-DOC-11: Incremental block-hash differ, GFM auto-table sizer, BiDi paragraph wrapper & Fenwick-tree scroll index
+│       ├── paragraph_wrap.npk               # WP-DOC-18: BiDi paragraph + inline math/code line wrapper
+│       ├── table_callout_layout.npk         # WP-DOC-19: GFM table auto-sizer & callout cards
+│       ├── media_embeds.npk                 # WP-DOC-20: openat2-confined npksvg/npkimg/npkvideo embeds
+│       ├── themes_export.npk                # WP-DOC-22: Editorial themes & print/SVG export
+│       ├── selection_find.npk               # WP-DOC-23: Cross-block selection, copy formats & find-in-doc
+│       ├── docview_a11y.npk                 # WP-DOC-25: AT-SPI2 document, table & spoken-math tree
 │       └── docview_anvil.npk                # PORT-DOC-12: npkgui DocViewAnvil widget (cross-block selection, outline jump, media embeds & AT-SPI2 Role.Math/Doc)
 └── tests/
     ├── test_cmark_0312_and_dos_caps.npk     # CommonMark 0.31.2 conformance + 10,000-deep ![[ ]] RUSTSEC-2026-0433 O(N) timing proof
@@ -113,7 +126,7 @@ npkdocview/
 | **`PORT-DOC-06`** | `src/math/tex_math_parser.npk` | `parse_tex_math` (`$...$`, `$$...$$`, bounded depth `<= 64`, zero Turing macros) | `PORT-DOC-08`, `PORT-DOC-11` |
 | **`PORT-DOC-07`** | `src/math/ot_math_table.npk` | `OtMathTable` (`0x4D415448` `MathConstants`, `MathGlyphInfo`, `MathVariants`) | `PORT-DOC-08` |
 | **`PORT-DOC-08`** | `src/math/math_box_layout_q6.npk` | `ot_math_extender_cycles_q6`, `layout_math_box_q6`, `emit_math_display_list` | `PORT-DOC-11`, `PORT-DOC-12` |
-| **`PORT-DOC-09`** | `src/dag_charts/sugiyama_bk.npk` | `layout_dag_sugiyama_bk`, `parse_fenced_mermaid_or_npkdag` | `PORT-DOC-11`, `PORT-DOC-12`, `nitpick-ide` |
+| **`PORT-DOC-09`** | `src/dag_charts/sugiyama_bk.npk`, `src/dag_charts/dag_loader.npk` | `layout_dag_sugiyama_bk`, `parse_fenced_mermaid_or_npkdag` | `PORT-DOC-11`, `PORT-DOC-12`, `nitpick-ide` |
 | **`PORT-DOC-10`** | `src/dag_charts/lttb_m4_plot.npk` | `lttb_double_area_q6`, `downsample_lttb_q6`, `downsample_m4_envelope_q6`, `render_plot` | `PORT-DOC-12`, `nitpick-ide` profiler |
 | **`PORT-DOC-11`** | `src/layout_view/virtual_doc_layout.npk` | `VirtualDocLayout` (Fenwick-tree height index, GFM table solver, media slots) | `PORT-DOC-12` |
 | **`PORT-DOC-12`** | `src/layout_view/docview_anvil.npk` | `DocViewAnvil` (`npkgui` widget), `ProofDagInspectorAnvil`, `npkdocview-app` | `npkgui`, `nitpick-ide`, desktop users |
@@ -127,36 +140,38 @@ npkdocview/
 - **Track E (`WP-DOC-23..25`) — `DocViewAnvil` Widget, Cross-Block Selection, Outline Search & `npkbus` AT-SPI2 Math/Doc Tree**
 - **Track F (`WP-DOC-26..28`) — NIKOS / `npkprove` Soundness Proofs, `RUSTSEC-2026-0433` Fuzz Suite & Headless Golden CI**
 
-| WP ID | Track | Work Package Title | Primary Deliverables | Prerequisites | Verification Gate |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **`WP-DOC-01`** | A | Skeleton Init, `README.md` Typo Fix & AST Contracts (`PORT-DOC-01`, `02`) | Fixes `"Libarary"` -> `"Library"` in `README.md`; `nitpick.toml`, `doc_ast.npk`, `math_dag_types.npk` | Repo `44b2d8c` | `AT-DOC-01` |
-| **`WP-DOC-02`** | A | CommonMark `0.31.2` Phase-1 Open-Block Container & Leaf Parser | ATX/Setext headings, blockquotes, tight/loose lists, thematic breaks, indented & fenced code (`<= 32` depth) | `WP-DOC-01` | `AT-DOC-02` |
-| **`WP-DOC-03`** | A | GFM Extensions: Pipe Tables, Task Lists, Footnotes & `[!NOTE]` Alerts (`PORT-DOC-03`) | Column-aligned GFM pipe tables, clickable `[x]` checkboxes, `[!NOTE]..[!CAUTION]` callout cards, offline-only link policy | `WP-DOC-02` | `AT-DOC-02`, `AT-DOC-04` |
-| **`WP-DOC-04`** | A | `O(N)` §6.2 Modulus-3 Inline Emphasis & `RUSTSEC-2026-0433` Guard (`PORT-DOC-04`) | `cmark_delims_can_match`, `openers_bottom[type][closer_can_open][closer_len % 3]`, `<= 32` link/wikilink bracket cap, autolinks, code spans | `WP-DOC-01` | `AT-DOC-03` |
-| **`WP-DOC-05`** | A | Incremental Block-Hash Differ for Live `120 Hz` Markdown Preview | `XXH3`/`FNV1a` paragraph chunk fingerprinting re-parsing only edited blocks during live typing in `nitpick-ide` | `WP-DOC-03`, `WP-DOC-04` | `AT-DOC-05` |
-| **`WP-DOC-06`** | A | Zero-Regex Nitpick-First Code Highlighter & `HL4` Trojan-Source Guard (`PORT-DOC-05`) | Deterministic DFA tokenizer (`Nitpick`, `C`, `Rust`, `JSON`, `TOML`, `Bash`) + `CVE-2021-42574` BiDi control badges | `WP-DOC-01` | `AT-DOC-06` |
-| **`WP-DOC-07`** | B | Bounded TeX Math Lexer & Atom Parser (`PORT-DOC-06`) | `$...$` / `$$...$$`, `\frac`, `\binom`, `\sqrt[n]`, `\sum`/`\int` limits, `\left..\right`, `\begin{pmatrix/cases}`, `600+` symbol LUT | `WP-DOC-01` | `AT-DOC-07` |
-| **`WP-DOC-08`** | B | Zero-Copy OpenType 1.9.1 `MATH` (`0x4D415448`) Table Parser (`PORT-DOC-07`) | Bounds-checked `MathConstants`, `MathGlyphInfo` (`ItalicsCorrection`, `TopAccent`, 4-corner `MathKern`), `MathVariants` | `WP-DOC-01` | `AT-DOC-08` |
-| **`WP-DOC-09`** | B | `'math'` Script & `'ssty'` / `'flac'` / `'dtls'` GSUB Shaping Bridge | Queries optical script-size (`ssty=1,2`), flattened-accent (`flac`), and dotless (`dtls`) glyphs via `npktext-shape` | `WP-DOC-08` | `AT-DOC-08` |
-| **`WP-DOC-10`** | B | `Q26.6` Knuth/OpenType Box Solver: Fractions, Radicals & Scripts | Axis-aligned fractions, surd + vinculum assembly, 4-corner staircase subscript/superscript kerning & limit stacking | `WP-DOC-07`, `WP-DOC-09` | `AT-DOC-09` |
-| **`WP-DOC-11`** | B | Stretchy Delimiters, `GlyphAssembly` (`ot_math_extender_cycles_q6`) & Matrices (`PORT-DOC-08`) | Discrete variant lookup -> multi-piece extender overlap solver (`<= 256` cycles) + aligned `matrix`/`cases` grids | `WP-DOC-10` | `AT-DOC-09`, `AT-DOC-10` |
-| **`WP-DOC-12`** | B | Resolution-Independent Math Display-List Emitter (`npkvulkan` Slug + `npkrender-fb`) | Emits crisp vector glyph & rule commands (`25%..800%` lossless zoom) + synthetic math fallback when font lacks `MATH` | `WP-DOC-11` | `AT-DOC-10` |
-| **`WP-DOC-13`** | C | Fenced ```` ```npkdag ```` / ```` ```mermaid ```` Subset Parser & `npkprove` JSON/Binary Loader | Parses flowcharts/DAGs and live `npkprove` / NIKOS obligation proof graphs (`<= 4,096` nodes, `<= 16,384` edges) | `WP-DOC-01` | `AT-DOC-11` |
-| **`WP-DOC-14`** | C | Sugiyama Passes 1–3: Greedy Cycle Breaker, Tight Ranker & 24-Sweep Barycenter | Feedback-arc reversal, virtual dummy bend nodes (at most `65,536`: an edge spanning `k` ranks needs `k - 1`, so a graph inside the node and edge budgets could otherwise ask for tens of millions; past the cap long edges are drawn straight without bend nodes), and median + adjacent-transpose crossing minimization | `WP-DOC-13` | `AT-DOC-11` |
-| **`WP-DOC-15`** | C | Sugiyama Pass 4: Brandes-Köpf `O(\|V\|+\|E\|)` Alignment & Edge Router (`PORT-DOC-09`) | Type-1 conflict marking, compaction as corrected by the 2020 erratum, 4-direction (`UL/UR/DL/DR`) balanced median x-coords & cubic Bézier / orthogonal splines | `WP-DOC-14` | `AT-DOC-12` |
-| **`WP-DOC-16`** | C | `O(N)` `Q26.6` `LTTB` & `M4` (`first/min/max/last`) Downsamplers (`PORT-DOC-10`) | `lttb_double_area_q6` perceptual reducer + spike-preserving `M4` envelope reducer handling `1,000,000` points in `< 3 ms` | `WP-DOC-01` | `AT-DOC-13` |
-| **`WP-DOC-17`** | C | Interactive Scientific Chart & `npkprove` Proof-DAG Pan/Zoom/Tooltip Renderer | Crosshair value readout, wheel-zoom into `1M`-point time series, collapsible sub-proofs & 1-click obligation jump | `WP-DOC-15`, `WP-DOC-16` | `AT-DOC-12`, `AT-DOC-13` |
-| **`WP-DOC-18`** | D | BiDi-Aware Paragraph + Inline Math/Code Line Wrapper | Integrates `npktext-bidi` UAX #9 + `npktext-shape` runs with inline `MathBoxQ6` ascent/descent struts | `WP-DOC-04`, `WP-DOC-11` | `AT-DOC-14` |
-| **`WP-DOC-19`** | D | Two-Pass `Q26.6` Auto-Sizing GFM Table & Callout Card Layout | Min-content / max-content column width solver, sticky headers, horizontal overflow pan & semantic alert borders | `WP-DOC-03`, `WP-DOC-18` | `AT-DOC-14` |
-| **`WP-DOC-20`** | D | Confined Local Media Embeds (`npksvg`, `npkimg`, `npkvideo`) | Zero-fetch workspace-confined (`openat2` `RESOLVE_BENEATH \| RESOLVE_NO_SYMLINKS`) vector diagrams (`npksvg`), rasters (`npkimg`) & replay clips (`npkvideo`) | `WP-DOC-03` | `AT-DOC-04`, `AT-DOC-15` |
-| **`WP-DOC-21`** | D | Fenwick-Tree (`BIT`) `50,000`-Block Virtualized Viewport Index (`PORT-DOC-11`) | `O(\log B)` scroll-offset -> visible block range lookup & `O(\log B)` dynamic block-resize height updates | `WP-DOC-18`, `WP-DOC-19`, `WP-DOC-20` | `AT-DOC-16` |
-| **`WP-DOC-22`** | D | Semantic Light/Dark/High-Contrast Editorial Themes & Print/SVG Export | Synchronized with `npkbus` XDG `color-scheme` + `npksvg` `currentColor` icon recoloring & vector page export | `WP-DOC-21` | `AT-DOC-15` |
-| **`WP-DOC-23`** | E | Cross-Block Rich Selection (`Copy Plain / Copy Markdown / Copy TeX`) & Find-in-Doc | Seamless mouse/keyboard selection spanning prose, GFM table cells, code blocks, and math (`Copy TeX` source!) | `WP-DOC-21` | `AT-DOC-17` |
-| **`WP-DOC-24`** | E | `DocViewAnvil`, `ProofDagInspectorAnvil` & Outline Sidebar (`PORT-DOC-12`) | Embeddable `npkgui` widgets for `nitpick-ide` hover/preview/proof panes + standalone `npkdocview-app` Linux viewer | `WP-DOC-05`, `WP-DOC-17`, `WP-DOC-23` | `AT-DOC-18`, `AT-DOC-20` |
-| **`WP-DOC-25`** | E | `npkbus` AT-SPI2 `Role.DocumentWeb`, `Role.Table` & Spoken `Role.Math` Tree | Exposes headings, links, table headers, and linearized spoken math descriptions to Linux `Orca` via `npkbus` | `WP-DOC-24` | `AT-DOC-19` |
-| **`WP-DOC-26`** | F | NIKOS & `npkprove` Formal Soundness Gate Across All 12 Ports | `SROA -> ikos-pp -> ikos-analyzer` `0` errors / `0` warnings across CommonMark, OpenType `MATH`, Sugiyama & `LTTB`/`M4` | `WP-DOC-01..25` | `AT-DOC-21` |
-| **`WP-DOC-27`** | F | `100,000`-Document Adversarial Fuzz & `-O0 == -O2` Layout Determinism Suite | Nested-bracket/table/TeX/DAG fuzzer (`0` panics, strict `O(N)` scaling) + bit-exact `Q26.6` `-O0 == -O2` box coordinates | `WP-DOC-26` | `AT-DOC-03`, `AT-DOC-21` |
-| **`WP-DOC-28`** | F | Release Packaging, `nitpick-ide` Guide & `run_headless_docview_ci.sh` Gate | Complete `README.md`, `roadmap/MILESTONES.md`, and 1-command headless Linux CI runner | `WP-DOC-27` | `AT-DOC-22` |
+A WP writes only the files its row names, plus a unit test of its own at `tests/unit/<WP ID>.npk`. Where rows share a file (`part 1`, `part 2`, ...), each part depends on the one before it, so two of them never run at the same time.
+
+| WP ID | Track | Work Package Title | Exclusive Writable File(s) | Primary Deliverables | Prerequisites | Verification Gate |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| **`WP-DOC-01`** | A | Skeleton Init & AST Contracts (`PORT-DOC-01`, `02`) | `nitpick.toml`, `scripts/build.sh`, `scripts/verify_seed.sh`, `src/contracts/doc_ast.npk`, `src/contracts/math_dag_types.npk` | `nitpick.toml`, `doc_ast.npk`, `math_dag_types.npk` | Repo `44b2d8c` | `AT-DOC-01` |
+| **`WP-DOC-02`** | A | CommonMark `0.31.2` Phase-1 Open-Block Container & Leaf Parser | `src/markdown/cmark_block_gfm.npk` (part 1) | ATX/Setext headings, blockquotes, tight/loose lists, thematic breaks, indented & fenced code (`<= 32` depth) | `WP-DOC-01` | `AT-DOC-02` |
+| **`WP-DOC-03`** | A | GFM Extensions: Pipe Tables, Task Lists, Footnotes & `[!NOTE]` Alerts (`PORT-DOC-03`) | `src/markdown/cmark_block_gfm.npk` (part 2) | Column-aligned GFM pipe tables, clickable `[x]` checkboxes, `[!NOTE]..[!CAUTION]` callout cards, offline-only link policy | `WP-DOC-02` | `AT-DOC-02`, `AT-DOC-04` |
+| **`WP-DOC-04`** | A | `O(N)` §6.2 Modulus-3 Inline Emphasis & `RUSTSEC-2026-0433` Guard (`PORT-DOC-04`) | `src/markdown/cmark_inline_mod3.npk` | `cmark_delims_can_match`, `openers_bottom[type][closer_can_open][closer_len % 3]`, `<= 32` link/wikilink bracket cap, autolinks, code spans | `WP-DOC-01` | `AT-DOC-03` |
+| **`WP-DOC-05`** | A | Incremental Block-Hash Differ for Live `120 Hz` Markdown Preview | `src/markdown/block_hash_differ.npk` | `XXH3`/`FNV1a` paragraph chunk fingerprinting re-parsing only edited blocks during live typing in `nitpick-ide` | `WP-DOC-03`, `WP-DOC-04` | `AT-DOC-05` |
+| **`WP-DOC-06`** | A | Zero-Regex Nitpick-First Code Highlighter & `HL4` Trojan-Source Guard (`PORT-DOC-05`) | `src/markdown/code_highlighter_hl4.npk` | Deterministic DFA tokenizer (`Nitpick`, `C`, `Rust`, `JSON`, `TOML`, `Bash`) + `CVE-2021-42574` BiDi control badges | `WP-DOC-01` | `AT-DOC-06` |
+| **`WP-DOC-07`** | B | Bounded TeX Math Lexer & Atom Parser (`PORT-DOC-06`) | `src/math/tex_math_parser.npk` | `$...$` / `$$...$$`, `\frac`, `\binom`, `\sqrt[n]`, `\sum`/`\int` limits, `\left..\right`, `\begin{pmatrix/cases}`, `600+` symbol LUT | `WP-DOC-01` | `AT-DOC-07` |
+| **`WP-DOC-08`** | B | Zero-Copy OpenType 1.9.1 `MATH` (`0x4D415448`) Table Parser (`PORT-DOC-07`) | `src/math/ot_math_table.npk` (part 1) | Bounds-checked `MathConstants`, `MathGlyphInfo` (`ItalicsCorrection`, `TopAccent`, 4-corner `MathKern`), `MathVariants` | `WP-DOC-01` | `AT-DOC-08` |
+| **`WP-DOC-09`** | B | `'math'` Script & `'ssty'` / `'flac'` / `'dtls'` GSUB Shaping Bridge | `src/math/ot_math_table.npk` (part 2) | Queries optical script-size (`ssty=1,2`), flattened-accent (`flac`), and dotless (`dtls`) glyphs via `npktext-shape` | `WP-DOC-08` | `AT-DOC-08` |
+| **`WP-DOC-10`** | B | `Q26.6` Knuth/OpenType Box Solver: Fractions, Radicals & Scripts | `src/math/math_box_layout_q6.npk` (part 1) | Axis-aligned fractions, surd + vinculum assembly, 4-corner staircase subscript/superscript kerning & limit stacking | `WP-DOC-07`, `WP-DOC-09` | `AT-DOC-09` |
+| **`WP-DOC-11`** | B | Stretchy Delimiters, `GlyphAssembly` (`ot_math_extender_cycles_q6`) & Matrices (`PORT-DOC-08`) | `src/math/math_box_layout_q6.npk` (part 2) | Discrete variant lookup -> multi-piece extender overlap solver (`<= 256` cycles) + aligned `matrix`/`cases` grids | `WP-DOC-10` | `AT-DOC-09`, `AT-DOC-10` |
+| **`WP-DOC-12`** | B | Resolution-Independent Math Display-List Emitter (`npkvulkan` Slug + `npkrender-fb`) | `src/math/math_display_list.npk`, `tests/test_ot_math_layout_golden.npk` | Emits crisp vector glyph & rule commands (`25%..800%` lossless zoom) + synthetic math fallback when font lacks `MATH` | `WP-DOC-11` | `AT-DOC-10` |
+| **`WP-DOC-13`** | C | Fenced ```` ```npkdag ```` / ```` ```mermaid ```` Subset Parser & `npkprove` JSON/Binary Loader | `src/dag_charts/dag_loader.npk` | Parses flowcharts/DAGs and live `npkprove` / NIKOS obligation proof graphs (`<= 4,096` nodes, `<= 16,384` edges) | `WP-DOC-01` | `AT-DOC-11` |
+| **`WP-DOC-14`** | C | Sugiyama Passes 1–3: Greedy Cycle Breaker, Tight Ranker & 24-Sweep Barycenter | `src/dag_charts/sugiyama_bk.npk` (part 1) | Feedback-arc reversal, virtual dummy bend nodes (at most `65,536`: an edge spanning `k` ranks needs `k - 1`, so a graph inside the node and edge budgets could otherwise ask for tens of millions; past the cap long edges are drawn straight without bend nodes), and median + adjacent-transpose crossing minimization | `WP-DOC-13` | `AT-DOC-11` |
+| **`WP-DOC-15`** | C | Sugiyama Pass 4: Brandes-Köpf `O(\|V\|+\|E\|)` Alignment & Edge Router (`PORT-DOC-09`) | `src/dag_charts/sugiyama_bk.npk` (part 2) | Type-1 conflict marking, compaction as corrected by the 2020 erratum, 4-direction (`UL/UR/DL/DR`) balanced median x-coords & cubic Bézier / orthogonal splines | `WP-DOC-14` | `AT-DOC-12` |
+| **`WP-DOC-16`** | C | `O(N)` `Q26.6` `LTTB` & `M4` (`first/min/max/last`) Downsamplers (`PORT-DOC-10`) | `src/dag_charts/lttb_m4_plot.npk` | `lttb_double_area_q6` perceptual reducer + spike-preserving `M4` envelope reducer handling `1,000,000` points in `< 3 ms` | `WP-DOC-01` | `AT-DOC-13` |
+| **`WP-DOC-17`** | C | Interactive Scientific Chart & `npkprove` Proof-DAG Pan/Zoom/Tooltip Renderer | `src/dag_charts/chart_dag_view.npk`, `tests/test_sugiyama_bk_and_1m_lttb.npk` | Crosshair value readout, wheel-zoom into `1M`-point time series, collapsible sub-proofs & 1-click obligation jump | `WP-DOC-15`, `WP-DOC-16` | `AT-DOC-12`, `AT-DOC-13` |
+| **`WP-DOC-18`** | D | BiDi-Aware Paragraph + Inline Math/Code Line Wrapper | `src/layout_view/paragraph_wrap.npk` | Integrates `npktext-bidi` UAX #9 + `npktext-shape` runs with inline `MathBoxQ6` ascent/descent struts | `WP-DOC-04`, `WP-DOC-11` | `AT-DOC-14` |
+| **`WP-DOC-19`** | D | Two-Pass `Q26.6` Auto-Sizing GFM Table & Callout Card Layout | `src/layout_view/table_callout_layout.npk` | Min-content / max-content column width solver, sticky headers, horizontal overflow pan & semantic alert borders | `WP-DOC-03`, `WP-DOC-18` | `AT-DOC-14` |
+| **`WP-DOC-20`** | D | Confined Local Media Embeds (`npksvg`, `npkimg`, `npkvideo`) | `src/layout_view/media_embeds.npk` | Zero-fetch workspace-confined (`openat2` `RESOLVE_BENEATH \| RESOLVE_NO_SYMLINKS`) vector diagrams (`npksvg`), rasters (`npkimg`) & replay clips (`npkvideo`) | `WP-DOC-03` | `AT-DOC-04`, `AT-DOC-15` |
+| **`WP-DOC-21`** | D | Fenwick-Tree (`BIT`) `50,000`-Block Virtualized Viewport Index (`PORT-DOC-11`) | `src/layout_view/virtual_doc_layout.npk` | `O(\log B)` scroll-offset -> visible block range lookup & `O(\log B)` dynamic block-resize height updates | `WP-DOC-18`, `WP-DOC-19`, `WP-DOC-20` | `AT-DOC-16` |
+| **`WP-DOC-22`** | D | Semantic Light/Dark/High-Contrast Editorial Themes & Print/SVG Export | `src/layout_view/themes_export.npk` | Synchronized with `npkbus` XDG `color-scheme` + `npksvg` `currentColor` icon recoloring & vector page export | `WP-DOC-21` | `AT-DOC-15` |
+| **`WP-DOC-23`** | E | Cross-Block Rich Selection (`Copy Plain / Copy Markdown / Copy TeX`) & Find-in-Doc | `src/layout_view/selection_find.npk` | Seamless mouse/keyboard selection spanning prose, GFM table cells, code blocks, and math (`Copy TeX` source!) | `WP-DOC-21` | `AT-DOC-17` |
+| **`WP-DOC-24`** | E | `DocViewAnvil`, `ProofDagInspectorAnvil` & Outline Sidebar (`PORT-DOC-12`) | `src/layout_view/docview_anvil.npk`, `src/bin/npkdocview_app.npk`, `tests/test_virtual_scroll_50k_blocks.npk` | Embeddable `npkgui` widgets for `nitpick-ide` hover/preview/proof panes + standalone `npkdocview-app` Linux viewer | `WP-DOC-05`, `WP-DOC-17`, `WP-DOC-23` | `AT-DOC-18`, `AT-DOC-20` |
+| **`WP-DOC-25`** | E | `npkbus` AT-SPI2 `Role.DocumentWeb`, `Role.Table` & Spoken `Role.Math` Tree | `src/layout_view/docview_a11y.npk` | Exposes headings, links, table headers, and linearized spoken math descriptions to Linux `Orca` via `npkbus` | `WP-DOC-24` | `AT-DOC-19` |
+| **`WP-DOC-26`** | F | NIKOS & `npkprove` Formal Soundness Gate Across All 12 Ports | `scripts/verify_nikos_all.sh` | `SROA -> ikos-pp -> ikos-analyzer` `0` errors / `0` warnings across CommonMark, OpenType `MATH`, Sugiyama & `LTTB`/`M4` | `WP-DOC-01..25` | `AT-DOC-21` |
+| **`WP-DOC-27`** | F | `100,000`-Document Adversarial Fuzz & `-O0 == -O2` Layout Determinism Suite | `tests/test_cmark_0312_and_dos_caps.npk` | Nested-bracket/table/TeX/DAG fuzzer (`0` panics, strict `O(N)` scaling) + bit-exact `Q26.6` `-O0 == -O2` box coordinates | `WP-DOC-26` | `AT-DOC-03`, `AT-DOC-21` |
+| **`WP-DOC-28`** | F | Release Packaging, `nitpick-ide` Guide & `run_headless_docview_ci.sh` Gate | `README.md`, `roadmap/MILESTONES.md`, `scripts/run_headless_docview_ci.sh` | Complete `README.md`, `roadmap/MILESTONES.md`, and 1-command headless Linux CI runner | `WP-DOC-27` | `AT-DOC-22` |
 
 ## 6. Verbatim Live-Verified Phase-0 Seed (`src/seed/npkdocview_seed.npk`)
 
@@ -259,7 +274,7 @@ func:failsafe = int32(Error:e) {
 
 ## 7. 22 Measurable Acceptance Gates (`AT-DOC-01..22`)
 
-1. **`AT-DOC-01` (Strict Picky, Zero-WebView & `README.md` Hygiene)**: `README.md` typo (`"Libarary"` -> `"Library"`) is fixed, and `100%` of `src/` and `tests/` compile under `npkc --extra-picky=no-wildx` with `0` C/C++ dependencies and `0` `DEF-235` banned keywords.
+1. **`AT-DOC-01` (Strict Picky, Zero-WebView & Keyword Hygiene)**: `100%` of `src/` and `tests/` compile under `npkc --extra-picky=no-wildx` with `0` C/C++ dependencies and `0` `DEF-235` banned keywords.
 2. **`AT-DOC-02` (CommonMark `0.31.2` + GFM AST Conformance)**: Passes `100%` of the CommonMark `0.31.2` non-raw-HTML block/inline spec examples plus GFM tables, task lists, strikethrough, footnotes, and `[!NOTE]..[!CAUTION]` alerts.
 3. **`AT-DOC-03` (`O(N)` Linear-Time `RUSTSEC-2026-0433` & Emphasis DoS Immunity)**: Parsing `64 KiB` of adversarial `*a*a*..._`, unclosed `[[[[...`, and nested `![[![[...]]]]` input completes in **`< 3 ms`** with strictly linear $T(2N) / T(N) \le 2.15$ scaling.
 4. **`AT-DOC-04` (Zero Remote Beacon & `openat2` Workspace Confinement)**: Opening an untrusted Markdown document with `![](https://...)`, `<script>`, or `![](../../etc/passwd)` performs **`0` network requests** and blocks all path traversal / symlink escapes outside the document root, including a symlink in a parent directory of the asset.
