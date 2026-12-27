@@ -5,7 +5,7 @@ Date: 2026-12-27
 
 - **Upstream Repository**: `https://github.com/shaglama/npkdocview` (skeleton commit `44b2d8c543f710c2fb505d1315c0097dc992e4af`)
 - **Ecosystem Build Tier**: `Tier 3` (Linux-only)
-- **Scope**: `28` Work Packages | `12` Frozen Interface Ports | `22` Acceptance Gates
+- **Scope**: `29` Work Packages | `13` Frozen Interface Ports | `24` Acceptance Gates
 
 ## Included Blueprints
 - `research/NPKDOCVIEW-MASTER-BLUEPRINT.md`

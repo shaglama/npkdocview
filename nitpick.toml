@@ -35,8 +35,8 @@ lld-flags     = ["-static"]
 #   npktext-shape
 #   npksvg
 #   npkimg
-#   npkvideo
-#   npkbus
+#   npkbus      (only src/bin/npkdocview_app.npk, for the OpenURI portal; the widget library does not import it)
+# npkvideo is not a dependency: video reaches the viewer through the host hooks of PORT-DOC-13 (blueprint section 3.6).
 [dependencies]
 
 # Compile, link, run, exit 0. Add a table for each suite as its directory gets its first test, not before.
