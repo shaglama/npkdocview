@@ -1,0 +1,92 @@
+// Phase-0 Executable Seed & NIKOS Formal Soundness Harness for npkdocview (shaglama/npkdocview).
+mod:npkdocview_seed;
+
+pub fixed uint32:OT_TAG_MATH = 1296127048u32; // 'M','A','T','H' = 0x4D415448
+
+// 1. CommonMark 0.31.2 §6.2 Linear-Time Emphasis Delimiter "Rule of 3" Matcher (eliminates regex backtracking DoS!).
+// Returns `true` if `open_len` and `close_len` are ALLOWED to form an emphasis pair.
+pub func:cmark_delims_can_match = bool(int64:open_len, int64:close_len, bool:open_can_close, bool:close_can_open) pure never fails {
+    int64:ol = is (open_len < 1i64) : 1i64 : (is (open_len > 65536i64) : 65536i64 : open_len);
+    int64:cl = is (close_len < 1i64) : 1i64 : (is (close_len > 65536i64) : 65536i64 : close_len);
+    if ((!open_can_close) && (!close_can_open)) {
+        pass true;
+    }
+    int64:sum_mod3 = (ol + cl) % 3i64;
+    if (sum_mod3 != 0i64) {
+        pass true;
+    }
+    // Both lengths individually multiples of 3 ARE allowed to match per CommonMark 0.31.2 §6.2!
+    if (((ol % 3i64) == 0i64) && ((cl % 3i64) == 0i64)) {
+        pass true;
+    }
+    pass false;
+};
+
+// 2. OpenType 1.9.1 `MATH` (`GlyphAssembly`) Extender Copy Count Solver (`Q26.6`, bounded `<= 256` copies).
+// Given `target_q6`, `non_extender_max_span_q6` (at `minConnectorOverlap`), and `per_cycle_extender_gain_q6`,
+// returns the exact number of extender cycles `0..256` required to cover `target_q6`.
+pub func:ot_math_extender_cycles_q6 = int64(int64:target_q6, int64:base_max_span_q6, int64:cycle_gain_q6) pure never fails {
+    if (target_q6 <= base_max_span_q6) { pass 0i64; }
+    if (cycle_gain_q6 <= 0i64) { pass 0i64; }
+    int64:t_clamped = is (target_q6 > 1048576i64) : 1048576i64 : target_q6;
+    int64:b_clamped = is (base_max_span_q6 < 0i64) : 0i64 : (is (base_max_span_q6 > t_clamped) : t_clamped : base_max_span_q6);
+    int64:g_clamped = is (cycle_gain_q6 > 1048576i64) : 1048576i64 : cycle_gain_q6;
+    int64:deficit = t_clamped - b_clamped;
+    int64:cycles = ((deficit + g_clamped) - 1i64) / g_clamped;
+    pass (is (cycles > 256i64) : 256i64 : cycles);
+};
+
+// 3. Zero-Float LTTB (Largest-Triangle-Three-Buckets) Double-Triangle-Area Metric (`|ax(by - cy) + bx(cy - ay) + cx(ay - by)|`).
+pub func:lttb_double_area_q6 = int64(int64:ax, int64:ay, int64:bx, int64:by, int64:cx, int64:cy) pure never fails {
+    int64:x1 = is (ax < (0i64 - 16777216i64)) : (0i64 - 16777216i64) : (is (ax > 16777216i64) : 16777216i64 : ax);
+    int64:y1 = is (ay < (0i64 - 16777216i64)) : (0i64 - 16777216i64) : (is (ay > 16777216i64) : 16777216i64 : ay);
+    int64:x2 = is (bx < (0i64 - 16777216i64)) : (0i64 - 16777216i64) : (is (bx > 16777216i64) : 16777216i64 : bx);
+    int64:y2 = is (by < (0i64 - 16777216i64)) : (0i64 - 16777216i64) : (is (by > 16777216i64) : 16777216i64 : by);
+    int64:x3 = is (cx < (0i64 - 16777216i64)) : (0i64 - 16777216i64) : (is (cx > 16777216i64) : 16777216i64 : cx);
+    int64:y3 = is (cy < (0i64 - 16777216i64)) : (0i64 - 16777216i64) : (is (cy > 16777216i64) : 16777216i64 : cy);
+
+    int64:det = (x1 * (y2 - y3)) + (x2 * (y3 - y1)) + (x3 * (y1 - y2));
+    pass (is (det < 0i64) : (0i64 - det) : det);
+};
+
+pub func:nikos_proof_harness = int32() never fails {
+    // 1. CommonMark Rule of 3: interior `*` (1) + `**` (2) -> sum 3 (not both mult of 3) -> blocked! `***` (3) + `***` (3) -> allowed!
+    if (raw cmark_delims_can_match(1i64, 2i64, false, true)) { pass 1i32; }
+    if (!(raw cmark_delims_can_match(3i64, 3i64, true, true))) { pass 2i32; }
+
+    // 2. Stretchy brace needing 80px (`5120 Q26.6`) with base parts `3000 Q26.6` and extender gain `640 Q26.6` -> `ceil(2120 / 640) = 4` cycles!
+    if ((raw ot_math_extender_cycles_q6(5120i64, 3000i64, 640i64)) != 4i64) { pass 3i32; }
+    if ((raw ot_math_extender_cycles_q6(2000i64, 3000i64, 640i64)) != 0i64) { pass 4i32; }
+
+    // 3. LTTB right triangle `(0,0), (100,200), (200,0)` -> double area = `|100 * (0 - 0) + ...| = 40000`
+    if ((raw lttb_double_area_q6(0i64, 0i64, 100i64, 200i64, 200i64, 0i64)) != 40000i64) { pass 5i32; }
+
+    pass 0i32;
+};
+
+func:main = int32(cstring[]:argv) {
+    if (argv.len < 0i64) { exit 2i32; }
+    exit (raw nikos_proof_harness());
+};
+
+// Exit codes: nitpick-libs/PLAYBOOK.md section 3 (DriverLeak = 103 is this stack's own; the PLAYBOOK assigns none).
+func:failsafe = int32(Error:e) {
+    pick (e) {
+        (OutOfBounds)       { exit 94i32; },
+        (IntOverflow)       { exit 93i32; },
+        (DivByZero)         { exit 97i32; },
+        (DivOverflow)       { exit 98i32; },
+        (ShiftRange)        { exit 115i32; },
+        (LimitViolated)     { exit 109i32; },
+        (DecreasesViolated) { exit 108i32; },
+        (HeapOom)           { exit 92i32; },
+        (HeapBadRequest)    { exit 91i32; },
+        (StackExhausted)    { exit 106i32; },
+        (MachineFault)      { exit 107i32; },
+        (Unreachable)       { exit 95i32; },
+        (WildLeak)          { exit 96i32; },
+        (DriverLeak)        { exit 103i32; },
+        (*)                 { exit 99i32; }
+    }
+    exit 9i32;
+};

@@ -1,1 +1,1 @@
-NPKDocview -- Docview Libarary In Nitpick
+NPKDocview -- Docview Library in Nitpick
