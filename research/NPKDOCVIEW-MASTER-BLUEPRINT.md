@@ -2,8 +2,8 @@ Model: Neon
 Date: 2026-12-27
 Project: `npkdocview` (Linux-Native `O(N)` CommonMark/GFM Document Engine, OpenType 1.9.1 `MATH` Typesetter, Interactive `npkprove` Sugiyama Proof-DAG Explorer & `1M`-Point `LTTB`/`M4` Scientific Plotter in Nitpick)
 Target Repository: `https://github.com/shaglama/npkdocview` (initial commit `44b2d8c543f710c2fb505d1315c0097dc992e4af`, `Apache-2.0`)
-Platform Scope: **100% Linux-Focused** (Zero Windows/macOS shims; zero WebView/Chromium/JavaScript engine; 100% native `npkrender-gui` Slug GPU + `npkrender-fb` SIMD rendering)
-Companion Repositories: `npktext-bidi` (`389a115`), `npktext-shape` (`c7bd6c3`), `npkimg` (`91ed846`), `npksvg` (`2afffbb`), `npkrender-gui` (`c3dab1e`), `npkgui` (`80aed38`); `npkbus` (`b0e6b5c`) only in the `npkdocview-app` binary. `npkvideo` is not a dependency: video and other media reach the viewer through the host hooks of `PORT-DOC-13` (section 3.6)
+Platform Scope: **100% Linux-Focused** (Zero Windows/macOS shims; zero WebView/Chromium/JavaScript engine; 100% native `npkrender-scene` Slug GPU + `npkrender-fb` SIMD rendering)
+Companion Repositories: `npktext-bidi` (`389a115`), `npktext-shape` (`c7bd6c3`), `npkimg` (`91ed846`), `npksvg` (`2afffbb`), `npkrender-scene` (`c3dab1e`), `npkgui` (`80aed38`); `npkbus` (`b0e6b5c`) only in the `npkdocview-app` binary. `npkvideo` is not a dependency: video and other media reach the viewer through the host hooks of `PORT-DOC-13` (section 3.6)
 Mandate: `safety > correctness > performance > all else` (`100% --extra-picky=no-wildx`, zero C/C++ browser or TeX dependencies, linear-time `O(N)` CommonMark 0.31.2 `RUSTSEC-2026-0433`-immune parser, `Q26.6` OpenType `MATH`, Brandes-Köpf DAG layout, Z3/`npkprove` + NIKOS `SAFE`)
 
 # `npkdocview` Master Architecture & Parallel Implementation Blueprint
@@ -12,7 +12,7 @@ Mandate: `safety > correctness > performance > all else` (`100% --extra-picky=no
 
 **`shaglama/npkdocview`** (`NPKDocview -- Docview Library In Nitpick`, initial commit `44b2d8c543f710c2fb505d1315c0097dc992e4af`) is Nitpick's **Linux-native, zero-WebView rich technical document, mathematical specification, formal proof-DAG, and scientific chart viewer**.
 
-Modern developer tools routinely embed `200+ MiB` of Chromium / WebKitGTK just to render Markdown hover tooltips, $O(N \log N)$ math formulas, Mermaid architecture graphs, and profiler flame/line charts—importing continuous V8/DOM/CSS CVE churn, `100+ MiB` per-pane RAM overhead, and zero deterministic verification. `npkdocview` replaces the entire embedded browser stack with a **100% `--extra-picky=no-wildx` pure-Nitpick document & visualization engine** that renders natively at **`120 Hz`** through `npkrender-gui` (crisp Slug 2026 GPU Bézier glyphs/curves on `npkrender-gpu` and `4xN` SIMD strips on `npkrender-fb`):
+Modern developer tools routinely embed `200+ MiB` of Chromium / WebKitGTK just to render Markdown hover tooltips, $O(N \log N)$ math formulas, Mermaid architecture graphs, and profiler flame/line charts—importing continuous V8/DOM/CSS CVE churn, `100+ MiB` per-pane RAM overhead, and zero deterministic verification. `npkdocview` replaces the entire embedded browser stack with a **100% `--extra-picky=no-wildx` pure-Nitpick document & visualization engine** that renders natively at **`120 Hz`** through `npkrender-scene` (crisp Slug 2026 GPU Bézier glyphs/curves on `npkrender-gpu` and `4xN` SIMD strips on `npkrender-fb`):
 
 1. **`O(N)` Linear-Time CommonMark `0.31.2` + GitHub-Flavored Markdown (`GFM`) Engine (`src/markdown/*`)**:
    - Strict two-pass block + §6.2 modulus-3 delimiter-stack inline parser ([CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/)) with **zero backtracking regexes**, a bracket stack bounded at `32` open brackets (the cost class of the Oct 2026 `pulldown-cmark` **`RUSTSEC-2026-0433`** quadratic nested-wikilink CPU DoS, [RustSec](https://rustsec.org/advisories/RUSTSEC-2026-0433.html); wikilinks themselves are not parsed in the first release), raw HTML recognized but never interpreted beyond the small tag list of section 3.3, no network code at all, and `HL4` **`CVE-2021-42574` Trojan-Source** BiDi control badges inside fenced code blocks. The conformance sources and the extension list are in section 3.3.
@@ -108,7 +108,7 @@ Each `ProofDagNode` carries structured `npkforge` metadata (`obligation_id`, `ve
 
 ### 3.6 Host Hooks Instead of a Media Dependency (`PORT-DOC-13`)
 
-`npkdocview` depends on `npkgui` and on the libraries below it (`npkrender-gui`, `npktext-bidi`, `npktext-shape`, `npkimg`, `npksvg`). It does not depend on `npkvideo`, `npkaudio` or `npkbus`. The first plan imported `npkvideo` to play test replays inline, which put the whole media stack (demuxers, Vulkan Video, V4L2, and `npkaudio` under them) beneath every document view. `npksvg` solved the same problem for text and images with `SvgExternalHooks`, and `npkdocview` does the same. The hooks are traits in `src/contracts/host_hooks.npk`; the host passes `dyn` objects when it creates the widget, and each one may be absent:
+`npkdocview` depends on `npkgui` and on the libraries below it (`npkrender-scene`, `npktext-bidi`, `npktext-shape`, `npkimg`, `npksvg`). It does not depend on `npkvideo`, `npkaudio` or `npkbus`. The first plan imported `npkvideo` to play test replays inline, which put the whole media stack (demuxers, Vulkan Video, V4L2, and `npkaudio` under them) beneath every document view. `npksvg` solved the same problem for text and images with `SvgExternalHooks`, and `npkdocview` does the same. The hooks are traits in `src/contracts/host_hooks.npk`; the host passes `dyn` objects when it creates the widget, and each one may be absent:
 - `DocResourceProvider`: `open(DocResourceRequest{ kind, path_or_uri }) -> bytes` or a refusal. All document assets come through it. The library ships one implementation, `ConfinedDirProvider` (section 2), and has no other file access.
 - `DocEmbedProvider`: for an image-syntax reference whose target the library does not decode itself (a video or replay file, by extension and by the provider's own probe) and for a fenced block whose info string the provider claims, `probe(request) -> EmbedInfo{ width, height, label }` and `mount(request, EmbedSlot) -> EmbedHandle`, then `set_rect`, `set_visible`, `on_event` and `unmount`. The library reserves the rectangle in layout (sizes clamped to the column width and to `DocLimits`), tells the provider where it is and when it scrolls out of view, and draws nothing inside it; the provider paints there through the `npkgui` node it was given. With no provider, or a refusal, the embed is a box with its label and file name.
 - `DocCodeHighlighter`: tokens for a code block of a named language (section 3.4).
@@ -124,7 +124,7 @@ Aligning directly with `LICENSE`, `README.md`, `research/`, `roadmap/`, and `src
 npkdocview/
 ├── LICENSE                                  # Existing Apache-2.0
 ├── README.md                                # Linear-time CommonMark/GFM, OpenType MATH, Proof-DAG & 1M-point LTTB/M4 guide
-├── nitpick.toml                             # Pure Nitpick (--extra-picky=no-wildx); links npktext-*, npkimg, npksvg, npkrender-gui, npkgui; npkbus only in the npkdocview-app binary
+├── nitpick.toml                             # Pure Nitpick (--extra-picky=no-wildx); links npktext-*, npkimg, npksvg, npkrender-scene, npkgui; npkbus only in the npkdocview-app binary
 ├── assets/
 │   └── fonts/                               # WP-DOC-01: the shipped math font and its licence text (section 3.1)
 ├── research/
